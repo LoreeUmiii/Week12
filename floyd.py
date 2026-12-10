@@ -1,5 +1,6 @@
 import networkx as nx
 import matplotlib.pyplot as plt
+from networkx.drawing import planar_layout
 
 G = nx.DiGraph() #Directed ovvero orientato
 
@@ -19,9 +20,11 @@ for a, b in fw.items():
 
 
 
-pos = nx.planar_layout(G)
-nx.draw(G, pos, with_labels=True)
+# pos = nx.planar_layout(G) omettere ed usare direttamente l'attributo
+
+nx.draw(G, pos=planar_layout(G), with_labels=True)
 labels = nx.get_edge_attributes(G, "weight")
-nx.draw_networkx_edge_labels(G, pos, edge_labels=labels)
+nx.draw_networkx_edge_labels(G, pos=planar_layout(G), edge_labels=labels)
 plt.show()
+
 #plt.savefig("floyd.png")
