@@ -14,6 +14,7 @@ G.add_weighted_edges_from(lista_archi)
 
 fw = nx.floyd_warshall(G)
 
+# Stampa dei pesi per i vari nodi:
 for a, b in fw.items():
     print(a)
     print(dict(b))
