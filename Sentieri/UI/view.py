@@ -23,10 +23,13 @@ class View:
             ft.Text("Costruisci il grafo, scegli un luogo e visita i luoghi raggiungibili."),
             ft.Row([ft.Button("Crea grafo", on_click=self._controller.handle_crea_grafo)],
                    wrap=True),
+
             ft.Row([self._dd_luogo_partenza,
                     self._btn_va,
                     self._btn_vp],
                    wrap=True),
+
+            # Riga contenete la parte nuova dei luoghi di arrivo
             ft.Row([self._dd_luogo_arrivo,
                     self._btn_cm],
                    wrap=True),
@@ -34,6 +37,8 @@ class View:
             self._lst_results)
 
         self._controller.populate_dropdown(self._dd_luogo_partenza)
+
+        # Luogo Arrivo - In cui troviamo il punto di arrivo ed il cammino
         self._controller.populate_dropdown(self._dd_luogo_arrivo)
 
         self.update_page()

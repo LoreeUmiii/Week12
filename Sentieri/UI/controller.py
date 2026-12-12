@@ -22,6 +22,7 @@ class Controller:
         for arco in self._model.grafo.edges:
             self._view._lst_results.controls.append(ft.Text(f"{arco[0]} - {arco[1]}"))
 
+        # Attivo i pulsanti inizialmente disabilitati nella view
         self._view._dd_luogo_partenza.disabled = False
         self._view._dd_luogo_arrivo.disabled = False
         self._view._btn_va.disabled = False

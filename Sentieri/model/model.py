@@ -14,6 +14,10 @@ class Model:
         self.dizionario_sentieri = {}
         self.grafo = None
 
+        # Parte nuova, non era dichiarati:
+        self._luogo_partenza = None
+        self._luogo_arrivo = None
+
     def get_luoghi(self):
         # Leggo i luoghi dal DAO, se non già letti
         if self.lista_luoghi is None:
@@ -56,27 +60,34 @@ class Model:
                 peso_calcolato = float(sentiero.lunghezza_km)
             else:
                 peso_calcolato = float(sentiero.lunghezza_km)*1.5
+
+            # Tolgo gli archi multipli facendo i controlli sul peso minimo
             if self.grafo.has_edge(u, v):
                 peso_precedente = self.grafo[u][v]["peso"]
                 if peso_calcolato>peso_precedente:
                     self.grafo[u][v]["peso"] = peso_calcolato
             else:
                 self.grafo.add_edge(u, v, peso = peso_calcolato)
+
+            """
             for u, v, data in self.grafo.edges(data=True):
                 print(f"{u} - {v} - {data['peso']}")
-
+            """
 
     def calcola_cammino_minimo(self):
+
         try:
             costo, percorso = nx.single_source_dijkstra(self.grafo, self._luogo_partenza, self._luogo_arrivo, weight="peso")
+
         except NetworkXNoPath:
             costo, percorso = (0, None)
+
         return costo, percorso
 
 
     def calcola_cammino_minimo_ricorsione(self):
 
-        self._pesoMigliore = float("inf")
+        self._pesoMigliore = float("inf") # Variabile inizializzata a infinito
         self._soluzioneMigliore = None
 
         parziale = [self._luogo_partenza]
