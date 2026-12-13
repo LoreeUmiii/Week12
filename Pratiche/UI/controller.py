@@ -65,4 +65,49 @@ class Controller:
         self._view.update_page()
 
     def handle_cercaIter(self, e):
-        pass
+        id_fase_partenza = self._view.ddFasePartenza.value
+        id_fase_arrivo = self._view.ddFaseArrivo.value
+        if id_fase_arrivo is None or id_fase_partenza is None:
+            self._view.create_alert("Scegli una fase di arrivo")
+            return
+
+        self._model._nodo_partenza = self._model._dict_fasi[int(id_fase_partenza)]
+        self._model._nodo_arrivo = self._model._dict_fasi[int(id_fase_arrivo)]
+        if self._model._nodo_partenza == self._model._nodo_arrivo:
+            self._view.create_alert("La fase di partenza deve essere diversa dalla fase di arrivo")
+            return
+
+        try:
+            max_passaggi = int(self._view.txtNumPassaggiMassimo.value)
+        except ValueError:
+            self._view.create_alert("Inserisci un valore numerico!")
+            return
+
+        if max_passaggi <= 0:
+            self._view.create_alert("Inserisci un valore intero o diverso da zero")
+            return
+
+        best_weigth, best_path = self._model.calcola_cammino_massimo_ricorsione(max_passaggi)
+        self._view.txt_result.controls.clear()
+        if not best_path:
+            self._view.txt_result.controls.append(
+                ft.Text(f"Non esiste un iter da: {self._model._nodo_partenza} a {self._model._nodo_arrivo}"
+                        f"con al massimo {max_passaggi}")
+            )
+        self._view.txt_result.controls.append(
+            ft.Text(f"Iter con percorso massimo: ")
+        )
+        self._view.txt_result.controls.append(
+            ft.Text(f"{str(best_path[0])}")
+        )
+        for i in range(1, len(best_path)):
+            inizio = best_path[i - 1]
+            fine = best_path[i]
+            ore = self._model._graph[inizio][fine]["weigth"]
+            self._view.txt_result.controls.append(
+                ft.Text(f"{fine} - {ore} ore")
+            )
+        self._view.txt_result.controls.append(
+            ft.Text(f"Durata totale di: {best_weigth}")
+        )
+        self._view.update_page()

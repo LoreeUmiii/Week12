@@ -1,11 +1,19 @@
 from Pratiche.database.DAO import DAO
 import networkx as nx
+import copy
 
 class Model:
     def __init__(self):
         self._lista_fasi = []
         self._dict_fasi = {}
         self._graph = None
+        # Popolati nel controller
+        self._nodo_partenza = None
+        self._nodo_arrivo = None
+
+
+        self._best_weigth = -1
+        self._soluzione_migliore = []
 
     # Crea il Grafo Orientato con il numero di uffici
     def createGraph(self, number_office):
@@ -32,3 +40,39 @@ class Model:
                 self._graph.add_edge(u,v, weigth=weigth)
 
         return self._graph
+
+    def calcola_cammino_massimo_ricorsione(self,  max_passaggi):
+        self._best_weigth = -1
+        self._soluzione_migliore = []
+
+        parziale = [self._nodo_partenza]
+        self._ricorsione(parziale, max_passaggi)
+
+        return self._best_weigth, self._soluzione_migliore
+
+
+    def _ricorsione(self, parziale,max_passaggi):
+        if parziale[-1] == self._nodo_arrivo:
+            peso = self.calcola_peso(parziale)
+            if not self._soluzione_migliore and peso > self._best_weigth:
+                self._best_weigth = peso
+                self._soluzione_migliore = copy.deepcopy(parziale)
+
+        # Controllo sui passaggi
+        if len(parziale) == max_passaggi + 1:
+            return
+
+        for vicino in self._graph.successors(parziale[-1]):
+            if vicino not in parziale:
+                parziale.append(vicino)
+                self._ricorsione(parziale, max_passaggi)
+                parziale.pop()
+
+    # Sempre così bene o male
+    def calcola_peso(self, parziale, ):
+        peso = 0
+        for i in range(len(parziale) - 1):
+            nodo_partenza = parziale[i]
+            nodo_arrivo = parziale[i+1]
+            peso += self._graph[nodo_partenza][nodo_arrivo]["weigth"]
+        return peso
